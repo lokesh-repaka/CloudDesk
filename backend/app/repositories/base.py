@@ -4,7 +4,7 @@ Provides standardized async database operations for all SQLAlchemy declarative
 models, enforcing clean separation between API routes and database queries.
 """
 
-from typing import Any, TypeVar
+from typing import Any, Generic, TypeVar
 
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -14,7 +14,7 @@ from backend.app.models.entities import Base
 ModelType = TypeVar("ModelType", bound=Base)
 
 
-class BaseRepository[ModelType: Base]:
+class BaseRepository(Generic[ModelType]):
     """Generic repository providing asynchronous CRUD operations for a given ORM model."""
 
     def __init__(self, model: type[ModelType], session: AsyncSession) -> None:
