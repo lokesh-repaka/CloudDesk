@@ -10,7 +10,7 @@ from __future__ import annotations
 import asyncio
 import logging
 import time
-from typing import Any
+from typing import Any, Generic, TypeVar
 
 from pydantic import BaseModel, ValidationError
 
@@ -29,8 +29,10 @@ from backend.app.schemas.workflow import (
 
 logger = logging.getLogger(__name__)
 
+T = TypeVar("T", bound=BaseModel)
 
-class StructuredResponse[T: BaseModel]:
+
+class StructuredResponse(Generic[T]):
     """Container wrapping structured Pydantic model output with execution telemetry."""
 
     def __init__(
@@ -77,7 +79,7 @@ class FakeLLM:
         self._custom_responses: dict[type, Any] = {}
         self._failures_remaining: int = 0
 
-    def set_custom_response[T: BaseModel](self, schema: type[T], response: T) -> None:
+    def set_custom_response(self, schema: type[T], response: T) -> None:
         """Inject a specific response instance for a given schema type for testing."""
         self._custom_responses[schema] = response
 
@@ -85,7 +87,7 @@ class FakeLLM:
         """Configure simulated transient failures to test retry resilience."""
         self._failures_remaining = failures_before_success
 
-    def generate_structured[T: BaseModel](
+    def generate_structured(
         self, schema: type[T], prompt: str | list[Any], **kwargs: Any
     ) -> T:
         """Synthesize a valid Pydantic model response conforming to schema."""
@@ -293,7 +295,7 @@ def get_llm(
     )
 
 
-async def call_structured[T: BaseModel](
+async def call_structured(
     schema: type[T],
     prompt: str | list[Any],
     system_prompt: str | None = None,
